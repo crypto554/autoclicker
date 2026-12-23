@@ -328,7 +328,7 @@ footer{border-top:1px solid #16233a;padding:26px 0;color:#5a7290;font-size:13px;
 <section id="reviews">
   <div class="wrap">
     <h2 class="reveal">Отзывы</h2>
-    <p class="sub reveal">Пользуются ли кликером и что говорят? Отзывы первой сотни людей появятся здесь.</p>
+    <p class="sub reveal">Отзыв может оставить любой — покупка Premium не нужна. Напиши, что понравилось или что бы добавил.</p>
     <div class="rev-grid">
       <div>
         <div id="rev-empty" class="card reveal"><p style="text-align:center">Отзывов пока нет — первый может стать твоим. Оставь его в форме рядом.</p></div>
@@ -356,6 +356,7 @@ footer{border-top:1px solid #16233a;padding:26px 0;color:#5a7290;font-size:13px;
             <textarea id="rev-text" rows="3" maxlength="300" placeholder="Что понравилось, что добавить?" style="width:100%"></textarea>
           </div>
           <button class="btn-mini" type="submit" style="align-self:flex-start;padding:10px 22px">Отправить отзыв</button>
+          <button class="btn-mini" id="rev-copy" type="button" style="align-self:flex-start;padding:10px 22px;display:none">Скопировать и отправить в Telegram</button>
           <div class="form-ok" id="rev-ok"></div>
         </form>
       </div>
@@ -757,6 +758,21 @@ function renderReviews(){
     box.appendChild(card);
   });
 }
+var lastRev='';
+gi('rev-copy').addEventListener('click',function(){
+  var done=function(){gi('rev-ok').textContent='Скопировано! Вставь (Ctrl+V) в чат @DurovKentxx в Telegram — и отзыв опубликуют на сайте для всех.';};
+  var fb=function(){
+    var ta=document.createElement('textarea');ta.value=lastRev;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}
+    catch(e){gi('rev-ok').textContent='Не вышло скопировать автоматически — открой чат @DurovKentxx и отправь отзыв вручную.';}
+    ta.remove();
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastRev).then(done,fb);}
+    else{fb();}
+  }catch(e){fb();}
+});
+
 gi('rev-form').addEventListener('submit',function(e){
   e.preventDefault();
   var name=(gi('rev-name').value||'').trim();
@@ -767,7 +783,9 @@ gi('rev-form').addEventListener('submit',function(e){
   LS.setItem('ac_reviews',JSON.stringify(arr));
   renderReviews();
   gi('rev-name').value='';gi('rev-text').value='';
-  gi('rev-ok').textContent='Спасибо! Отзыв добавлен.';
+  lastRev='Имя: '+name+' | Оценка: '+gi('rev-stars').value+'/5 | Отзыв: '+text;
+  gi('rev-copy').style.display='inline-block';
+  gi('rev-ok').textContent='Спасибо! Отзыв добавлен. Отправь его автору — скопируй кнопкой ниже и вставь в чат @DurovKentxx, тогда отзыв опубликуют для всех.';
 });
 
 /* ---------- скачивание ---------- */
